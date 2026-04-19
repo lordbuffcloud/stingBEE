@@ -8,146 +8,141 @@
 
 ---
 
-## What stingBEE Does
+BadUSB firmware for the LilyGO T-Dongle C5. Full Rubber Ducky syntax, live display, WebUI. Built because most of the community couldn't get the display working on this chip and everything else was either broken, limited, or locked behind a Flipper.
 
-Plug into a target machine. It enumerates as a USB keyboard. Your script runs.
+Plug it in. It's a keyboard. Your script runs.
 
-The T-Dongle C5 shows everything on its 0.96" display the whole time: script name, live progress bar, current state. The WebUI at `192.168.4.1` mirrors everything -- upload scripts, trigger runs, watch progress, pause at `INPUT` prompts, cancel mid-execution.
+---
 
-**Why stingBEE over Flipper Zero:**
+## Why not Flipper
 
-Flipper uses a limited DuckyScript subset with an artificial cap on simultaneous key combos. Scripts written with `CTRL SHIFT ALT F4` or similar multi-modifier shortcuts fail silently or get truncated. stingBEE has no firmware-imposed combo limit. If the HID protocol supports it, stingBEE sends it.
+Flipper caps simultaneous key combos. `CTRL SHIFT ALT F4` and anything like it either fails silently or gets truncated depending on firmware version. stingBEE has no limit. If the HID spec supports the combo, it sends it.
+
+The T-Dongle C5 also has a 0.96" display that nobody had working right. stingBEE runs it: shows script name, live progress bar, and current state the whole time. WebUI at `192.168.4.1` mirrors everything and lets you upload scripts, run them, pause at `INPUT` prompts, or cancel from your phone.
 
 ---
 
 ## Hardware
 
-| Spec | Value |
-|------|-------|
-| MCU | ESP32-C5HR8 (RISC-V 240MHz) |
+| | |
+|---|---|
+| MCU | ESP32-C5HR8, RISC-V 240MHz |
 | Wireless | WiFi 6 (2.4 + 5GHz), BT 5.0 LE |
-| Display | ST7735 0.96" IPS, 80x160, 65K colors |
+| Display | ST7735 0.96" IPS, 80x160 |
 | Flash | 16MB |
-| PSRAM | 8MB |
-| USB | Native HID keyboard (GPIO13/14) |
-| Storage | LittleFS internal + microSD (optional) |
+| USB | Native HID (GPIO13/14) |
+| Storage | LittleFS + microSD (optional) |
 
 ---
 
 ## Features
 
-- **Full Rubber Ducky syntax** -- 138 keys, all modifiers, F1-F24, numpad, arrows, nav keys
-- **Unlimited key combos** -- `CTRL ALT SHIFT GUI F12` works. No Flipper ceiling.
-- **`INPUT` command** -- pauses mid-execution, waits for button press or WebUI Continue
-- **Live progress bar** -- updates per line executed, shows exact completion percentage
-- **Cancel via long press** -- stops execution instantly, releases all keys, yellow display state
-- **WebUI** -- upload `.txt` scripts over WiFi, run, monitor, pause, cancel, delete
-- **SD card support** -- scripts on microSD load first; falls back to internal flash
-- **Persistent storage** -- scripts survive power cycles in LittleFS
+- 138-key support, all modifiers, F1-F24, numpad, arrows
+- No combo ceiling — `CTRL ALT SHIFT GUI F12` works
+- `INPUT` command pauses mid-script, waits for button or WebUI continue
+- Live progress bar per line executed
+- Long press cancels instantly, releases all keys
+- WebUI: upload, run, monitor, pause, cancel, delete
+- SD card loads first, falls back to internal flash
+- Scripts persist across reboots
 
 ---
 
 ## Setup
 
-### Requirements
-
+**Requirements:**
 - Arduino IDE 2.x
-- arduino-esp32 board package **v3.3.0+**
+- arduino-esp32 board package v3.3.0+
   ```
   https://espressif.github.io/arduino-esp32/package_esp32_index.json
   ```
-  Board: **ESP32C5 Dev Module**
-- Libraries (Library Manager):
-  - TFT_eSPI (Bodmer)
-  - ESPAsyncWebServer
-  - AsyncTCP
+  Board: `ESP32C5 Dev Module`
+- Libraries: TFT_eSPI (Bodmer), ESPAsyncWebServer, AsyncTCP
 
-### Board Settings
+**Board settings:**
 
-| Setting | Value |
-|---------|-------|
+| | |
+|---|---|
 | USB CDC On Boot | Enabled |
 | USB Mode | USB-OTG (TinyUSB) |
 | Flash Size | 16MB |
 
-### Flash
+**Flash:**
+1. Clone the repo
+2. Copy `User_Setup.h` into your TFT_eSPI library folder (overwrite existing — this is required)
+3. Open `stingBEE.ino`, select your board and COM port, upload
 
-1. Clone this repo
-2. Copy `User_Setup.h` into your TFT_eSPI library folder (overwrite existing)
-3. Open `stingBEE.ino` in Arduino IDE
-4. Select board + COM port, upload
-
-### Upload Scripts
-
-1. Connect to WiFi AP: **stingBEE** / `ck42x2600`
-2. Open `http://192.168.4.1`
-3. Upload `.txt` payload files via the WebUI
+**Load scripts:**
+1. Connect to WiFi AP `stingBEE` / `ck42x2600`
+2. Go to `http://192.168.4.1`
+3. Upload `.txt` payload files
 
 ---
 
 ## Script Syntax
 
 ```
-REM comment line (also //)
+REM this is a comment
+// also a comment
 
-STRING text to type
-STRINGLN text then ENTER
+STRING types this text
+STRINGLN types this text then hits enter
 
-DELAY 500            pause (milliseconds)
-DEFAULTDELAY 100     inter-command delay
-DEFAULT_DELAY 100    alias
-REPEAT 3             repeat previous command
+DELAY 500
+DEFAULTDELAY 100
+REPEAT 3
 
-GUI r                single key or chord
-CTRL ALT DEL         simultaneous -- no combo limit
+GUI r
+CTRL ALT DEL
 CTRL SHIFT ESC
-F1 through F24
+F1
+F12
 
-INPUT                pause, wait for button or WebUI Continue
-INPUT Plug in drive, then continue.   pause with message on display
+INPUT
+INPUT Insert the drive, then continue.
 ```
 
 ---
 
 ## Display States
 
-| State | Color | Meaning |
-|-------|-------|---------|
-| READY | Teal | Idle, menu navigation |
-| RUNNING | Cyan | Script executing |
-| PAUSED | Yellow | INPUT reached |
-| CANCELLED | Yellow | Cancelled by long press |
-| DONE | Green | Completed |
-| ERROR | Red | File or parse failure |
+| State | Color |
+|-------|-------|
+| READY | Teal |
+| RUNNING | Cyan |
+| PAUSED | Yellow |
+| CANCELLED | Yellow |
+| DONE | Green |
+| ERROR | Red |
 
 ---
 
-## Button Controls
+## Button
 
-| Action | Context | Result |
-|--------|---------|--------|
-| Short press | Idle / Done / Cancelled | Next script in menu |
-| Long press | Idle | Execute selected script |
-| Short press | Paused | Resume from INPUT |
-| Long press | Running / Paused | Cancel script |
+| Press | When | Does |
+|-------|------|------|
+| Short | Idle / Done / Error | Next script |
+| Long | Idle | Run selected script |
+| Short | Paused | Resume |
+| Long | Running / Paused | Cancel |
 
 ---
 
 ## SD Card
 
-Create a `/scripts` folder on a FAT32-formatted microSD card and drop `.txt` scripts there. stingBEE reads SD first on every boot. WebUI shows a green **SD** badge when a card is detected. Uploading via WebUI always writes to internal flash -- swap the card to update SD scripts.
+Format microSD as FAT32, create a `/scripts` folder, drop `.txt` files in. stingBEE reads SD first on boot. WebUI shows a green SD badge when a card is detected. Uploading via WebUI writes to internal flash only — to update SD scripts, swap the card.
 
 ---
 
-## CK42X Firmware Family
+## CK42X
 
-| Product | Device | Description |
-|---------|--------|-------------|
-| [nyanBEE](https://ck42x.com/nyanbee) | nyanBOX ESP32 | 50 source files, 27K+ lines, three radios |
-| [houndBEE](https://ck42x.com/houndbee) | HaleHound CYD | BLE scanner, community release |
-| **stingBEE** | LilyGO T-Dongle C5 | Keystroke injection, full Ducky syntax |
+| | | |
+|---|---|---|
+| [nyanBEE](https://ck42x.com/nyanbee) | nyanBOX ESP32 | flagship, 27K+ lines, three radios |
+| [houndBEE](https://ck42x.com/houndbee) | HaleHound CYD | BLE scanner, community build |
+| stingBEE | T-Dongle C5 | this |
 
-**ck42x.com** -- where code meets field work.
+[ck42x.com](https://ck42x.com)
 
 ---
 
