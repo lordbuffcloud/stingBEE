@@ -73,7 +73,7 @@ The T-Dongle C5 also has a 0.96" display that nobody had working right. stingBEE
 3. Open `stingBEE.ino`, select your board and COM port, upload
 
 **Load scripts:**
-1. Connect to WiFi AP `stingBEE` / `ck42x2600`
+1. Connect to WiFi AP `stingBEE` / `CHANGE_ME` (set your own AP password in `config.h` before flashing)
 2. Go to `http://192.168.4.1`
 3. Upload `.txt` payload files
 

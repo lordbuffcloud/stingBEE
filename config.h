@@ -12,8 +12,9 @@
 #define BTN_DEBOUNCE_MS    30
 
 // === WiFi AP ===
+// EXAMPLE values only. Change these before flashing any real device.
 #define WIFI_AP_SSID  "stingBEE"
-#define WIFI_AP_PASS  "ck42x2600"
+#define WIFI_AP_PASS  "CHANGE_ME"
 
 // === Display colors (RGB565) ===
 #define DISPLAY_BG      0x0000   // Black
